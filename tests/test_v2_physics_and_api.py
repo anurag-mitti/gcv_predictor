@@ -203,6 +203,17 @@ class TestV2EngineAndAPI(unittest.TestCase):
         self.assertEqual(h.json()["status"], "ok")
         self.assertTrue(h.json()["strictly_proximate_only"])
 
+        # Verify frontend HTML & v2 diagnostic plots serve cleanly
+        idx = client.get("/")
+        self.assertEqual(idx.status_code, 200)
+        self.assertIn("coal-v2 Regime-Gated MoE", idx.text)
+        self.assertEqual(client.get("/models/v2_shap_summary.png").status_code, 200)
+        self.assertEqual(client.get("/models/v2_actual_vs_predicted.png").status_code, 200)
+
+        # Verify zero runtime torch import in production engine
+        src_code = open(os.path.join(ROOT_DIR, "src", "v2_engine.py"), "r", encoding="utf-8").read()
+        self.assertNotIn("import torch", src_code)
+
         # Backward compatible payload (no basis/region)
         r_compat = client.post("/api/predict", json={
             "moisture": 5.5,

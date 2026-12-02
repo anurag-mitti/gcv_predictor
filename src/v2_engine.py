@@ -19,7 +19,6 @@ from typing import Any, Dict, List, Optional
 import joblib
 import numpy as np
 import pandas as pd
-import torch
 import xgboost as xgb
 
 from src.data_harvest.basis_converter import (
@@ -33,7 +32,33 @@ from src.features.proximate_features import (
     compute_cil_grade,
     normalize_region_tag,
 )
-from src.models.gfen_net import build_gfen_model
+
+
+def _ln_np(x: np.ndarray, w: np.ndarray, b: np.ndarray, eps: float = 1e-5) -> np.ndarray:
+    mean = np.mean(x, axis=-1, keepdims=True)
+    var = np.var(x, axis=-1, keepdims=True)
+    return ((x - mean) / np.sqrt(var + eps)) * w + b
+
+
+def _silu_np(x: np.ndarray) -> np.ndarray:
+    return x / (1.0 + np.exp(-np.clip(x, -40.0, 40.0)))
+
+
+def _sig_np(x: np.ndarray) -> np.ndarray:
+    return 1.0 / (1.0 + np.exp(-np.clip(x, -40.0, 40.0)))
+
+
+def _gfen_forward_np(x: np.ndarray, anc: np.ndarray, weights: Dict[str, Any]):
+    h = _silu_np(_ln_np(x @ weights["in_w"].T + weights["in_b"], weights["in_ln_w"], weights["in_ln_b"]))
+    for blk in weights["blocks"]:
+        hn = _ln_np(h, blk["norm_w"], blk["norm_b"])
+        uv = hn @ blk["fc1_w"].T + blk["fc1_b"]
+        mid = uv.shape[-1] // 2
+        g = uv[..., :mid] * _sig_np(uv[..., mid:])
+        h = h + (g @ blk["fc2_w"].T + blk["fc2_b"])
+    emb = _silu_np(_ln_np(h, weights["emb_ln_w"], weights["emb_ln_b"]) @ weights["emb_w"].T + weights["emb_b"])
+    delta = (emb @ weights["out_w"].T + weights["out_b"]).squeeze(-1)
+    return anc + delta, emb
 
 
 class CoalGCVv2Engine:
@@ -78,14 +103,7 @@ class CoalGCVv2Engine:
         self.maha_p95 = float(self.bundle["maha_p95"])
         self.maha_p99 = float(self.bundle["maha_p99"])
         self.iso_forest = self.bundle["iso_forest"]
-
-        gcfg = self.bundle["gfen_config"]
-        self.gfen_models = []
-        for sd in self.bundle["gfen_states"]:
-            gm = build_gfen_model(**gcfg)
-            gm.load_state_dict(sd)
-            gm.eval()
-            self.gfen_models.append(gm)
+        self.gfen_numpy_weights = self.bundle["gfen_numpy_weights"]
 
         # Load verified real test/benchmark reference stats for honest local/global diagnostics
         diag_path = self.base_dir / "data" / "v2_indian_test_predictions_v2.csv"
@@ -194,18 +212,16 @@ class CoalGCVv2Engine:
         pl = anc + float(self.lgb_booster.predict(X_np)[0])
         pc = anc + float(self.cb_res.predict(X_np)[0])
 
-        Xsc = (X_np - self.scaler_center) / self.scaler_scale
-        xt = torch.from_numpy(Xsc.astype(np.float32))
-        at = torch.tensor([anc], dtype=torch.float32)
+        Xsc = ((X_np - self.scaler_center) / self.scaler_scale).astype(np.float32)
+        anc_arr = np.array([anc], dtype=np.float32)
         pg_sum = 0.0
         emb_sum = np.zeros((1, 16), dtype=np.float32)
-        with torch.no_grad():
-            for gm in self.gfen_models:
-                pg, _, _, em = gm(xt, at, return_embed=True)
-                pg_sum += float(pg.item())
-                emb_sum += em.numpy()
-        pg_mean = pg_sum / len(self.gfen_models)
-        emb_mean = (emb_sum / len(self.gfen_models)).astype(np.float64)
+        for wdict in self.gfen_numpy_weights:
+            pg_i, em_i = _gfen_forward_np(Xsc, anc_arr, wdict)
+            pg_sum += float(pg_i[0])
+            emb_sum += em_i
+        pg_mean = pg_sum / len(self.gfen_numpy_weights)
+        emb_mean = (emb_sum / len(self.gfen_numpy_weights)).astype(np.float64)
 
         X_hyb_np = np.hstack([X_np, emb_mean])
         ph = anc + float(self.gfen_xgb_booster.inplace_predict(X_hyb_np)[0])

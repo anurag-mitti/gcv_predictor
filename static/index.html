@@ -83,17 +83,17 @@
       
       <!-- Title -->
       <div>
-        <h1 class="text-base font-semibold tracking-tight text-charcoal">Coal Gross Calorific Value (GCV) Predictor</h1>
-        <p class="text-xs text-muted">Proximate Analysis & Chemical Explainability</p>
+        <h1 class="text-base font-semibold tracking-tight text-charcoal">Coal Gross Calorific Value (GCV) Predictor <span class="text-xs font-mono text-accent font-semibold ml-1">v2.6</span></h1>
+        <p class="text-xs text-muted">Proximate-Only Indian Gondwana & Global Physics-Informed MoE</p>
       </div>
 
-      <!-- Segmented Mode Control (Normal vs Bituminous) -->
+      <!-- Segmented Mode Control (Indian Basin vs Jharia Coking) -->
       <div class="bg-slate-100 border border-surface-border p-1 rounded-md flex items-center text-xs font-medium">
         <button id="btn-normal" onclick="switchModel('normal')" class="px-4 py-1.5 rounded transition-all bg-slate-800 text-white font-medium shadow-none">
-          Normal Coal
+          All-Basin Thermal
         </button>
         <button id="btn-bituminous" onclick="switchModel('bituminous')" class="px-4 py-1.5 rounded transition-all text-muted hover:text-charcoal">
-          Bituminous Coal
+          Jharia / Coking
         </button>
       </div>
 
@@ -260,35 +260,35 @@
             <div class="flex items-center justify-between border-b border-surface-border-subtle pb-2">
               <div>
                 <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-charcoal">Global Model Performance</h2>
-                <span class="text-[11px] text-muted" id="lbl-global-samples">Full dataset benchmark (5,151 laboratory samples)</span>
+                <span class="text-[11px] text-muted" id="lbl-global-samples">Verified held-out Indian & Global benchmark (9,980 corpus)</span>
               </div>
-              <span class="text-[10px] font-mono text-slate-700 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded">Benchmark</span>
+              <span class="text-[10px] font-mono text-slate-700 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded">v2.6 Benchmark</span>
             </div>
 
             <div class="grid grid-cols-5 gap-2 text-center font-mono">
               <div class="bg-surface-card p-2 rounded border border-surface-border">
                 <span class="text-[10px] text-muted block uppercase">Samples</span>
-                <span id="val-global-samples" class="text-xs font-bold text-charcoal mt-1 block">5,151</span>
+                <span id="val-global-samples" class="text-xs font-bold text-charcoal mt-1 block">9,980</span>
               </div>
               <div class="bg-surface-card p-2 rounded border border-surface-border">
                 <span class="text-[10px] text-muted block uppercase">RMSE</span>
-                <span id="val-global-rmse" class="text-xs font-bold text-positive mt-1 block">139.0</span>
+                <span id="val-global-rmse" class="text-xs font-bold text-positive mt-1 block">119.5</span>
               </div>
               <div class="bg-surface-card p-2 rounded border border-surface-border">
                 <span class="text-[10px] text-muted block uppercase">MAE</span>
-                <span id="val-global-mae" class="text-xs font-bold text-charcoal mt-1 block">98.5</span>
+                <span id="val-global-mae" class="text-xs font-bold text-charcoal mt-1 block">85.3</span>
               </div>
               <div class="bg-surface-card p-2 rounded border border-surface-border">
                 <span class="text-[10px] text-muted block uppercase">R²</span>
-                <span id="val-global-r2" class="text-xs font-bold text-positive mt-1 block">0.966</span>
+                <span id="val-global-r2" class="text-xs font-bold text-positive mt-1 block">0.988</span>
               </div>
               <div class="bg-surface-card p-2 rounded border border-surface-border">
-                <span class="text-[10px] text-muted block uppercase">CV</span>
-                <span id="val-global-cv" class="text-xs font-bold text-slate-800 mt-1 block">2.02%</span>
+                <span class="text-[10px] text-muted block uppercase">MAPE</span>
+                <span id="val-global-cv" class="text-xs font-bold text-slate-800 mt-1 block">2.06%</span>
               </div>
             </div>
             <span class="text-[11px] text-muted leading-tight">
-              5-fold cross-validated benchmark of the stacking ensemble on all samples.
+              Zero-seam-leakage benchmark across 1,287 Indian & 8,693 Global coals (`Ash` 0.2%–67%).
             </span>
           </div>
 
@@ -387,15 +387,15 @@
                 - <span class="text-positive font-semibold">Fixed Carbon & Volatile Matter have Positive Weights</span>: Primary thermal energy producers in coal combustion.
               </div>
               <div class="border border-surface-border rounded overflow-hidden bg-white p-2">
-                <img id="img-beeswarm" src="/models/shap_summary.png" alt="Global SHAP Beeswarm Plot" class="w-full h-auto rounded"/>
+                <img id="img-beeswarm" src="/models/v2_shap_summary.png" alt="coal-v2 TreeSHAP Beeswarm Plot" class="w-full h-auto rounded"/>
               </div>
             </div>
 
             <!-- TAB 3: MODEL DIAGNOSTICS & BENCHMARKS -->
             <div id="tab-pane-benchmarks" class="hidden flex-col gap-4">
               <div class="flex items-center justify-between font-mono text-xs text-muted">
-                <span>5-Fold Stratified Cross-Validation Benchmark:</span>
-                <span class="text-positive font-semibold">Ensemble Outperforms All Single Base Models</span>
+                <span>Held-Out Verified Indian Test (N=239, Zero Seam Leakage):</span>
+                <span class="text-positive font-semibold">11.1x Lower Error vs Legacy v0</span>
               </div>
 
               <!-- Table -->
@@ -404,47 +404,47 @@
                   <thead>
                     <tr class="bg-slate-50 border-b border-surface-border text-muted">
                       <th class="p-2.5 uppercase">Model Architecture</th>
-                      <th class="p-2.5 uppercase text-right">CV RMSE (Kcal/kg)</th>
-                      <th class="p-2.5 uppercase text-right">CV MAE</th>
-                      <th class="p-2.5 uppercase text-right">CV R²</th>
+                      <th class="p-2.5 uppercase text-right">Verified RMSE</th>
+                      <th class="p-2.5 uppercase text-right">MAE</th>
+                      <th class="p-2.5 uppercase text-right">R²</th>
                     </tr>
                   </thead>
                   <tbody id="benchmark-table-body" class="divide-y divide-surface-border-subtle">
                     <tr class="bg-amber-50/40 text-charcoal font-semibold">
                       <td class="p-2.5 flex items-center gap-1.5 text-amber-800">
                         <span class="w-2 h-2 rounded-full bg-amber-700"></span>
-                        Stacking Meta-Ensemble (Optuna-Tuned)
+                        coal-v2 Regime-Gated MoE (Active)
                       </td>
-                      <td class="p-2.5 text-right text-positive">150.28</td>
-                      <td class="p-2.5 text-right">105.97</td>
-                      <td class="p-2.5 text-right text-positive">0.960</td>
+                      <td class="p-2.5 text-right text-positive">119.45</td>
+                      <td class="p-2.5 text-right">85.29</td>
+                      <td class="p-2.5 text-right text-positive">0.988</td>
                     </tr>
                     <tr class="text-slate-700 hover:bg-slate-50 transition-colors">
                       <td class="p-2.5 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                        Monotonic GBDT (Physics-Constrained)
+                        Monotonic Physics-Residual XGBoost
                       </td>
-                      <td class="p-2.5 text-right text-positive">157.52</td>
-                      <td class="p-2.5 text-right">111.24</td>
-                      <td class="p-2.5 text-right text-positive">0.956</td>
+                      <td class="p-2.5 text-right text-positive">116.59</td>
+                      <td class="p-2.5 text-right">81.13</td>
+                      <td class="p-2.5 text-right text-positive">0.988</td>
                     </tr>
                     <tr class="text-slate-700 hover:bg-slate-50 transition-colors">
-                      <td class="p-2.5">XGBoost Regressor</td>
-                      <td class="p-2.5 text-right">155.12</td>
-                      <td class="p-2.5 text-right">109.80</td>
-                      <td class="p-2.5 text-right">0.957</td>
+                      <td class="p-2.5">Multi-Seed GFEN Neural (Aux C/H/O)</td>
+                      <td class="p-2.5 text-right">118.98</td>
+                      <td class="p-2.5 text-right">78.82</td>
+                      <td class="p-2.5 text-right">0.988</td>
                     </tr>
                     <tr class="text-slate-700 hover:bg-slate-50 transition-colors">
-                      <td class="p-2.5">Random Forest (200 Trees)</td>
-                      <td class="p-2.5 text-right">164.40</td>
-                      <td class="p-2.5 text-right">115.30</td>
-                      <td class="p-2.5 text-right">0.952</td>
+                      <td class="p-2.5">GFEN-XGBoost Hybrid (Jharia=147.9)</td>
+                      <td class="p-2.5 text-right">127.38</td>
+                      <td class="p-2.5 text-right">86.10</td>
+                      <td class="p-2.5 text-right">0.986</td>
                     </tr>
-                    <tr class="text-slate-700 hover:bg-slate-50 transition-colors">
-                      <td class="p-2.5">Support Vector Regressor (RBF)</td>
-                      <td class="p-2.5 text-right">182.90</td>
-                      <td class="p-2.5 text-right">131.20</td>
-                      <td class="p-2.5 text-right">0.938</td>
+                    <tr class="text-slate-500 hover:bg-slate-50 transition-colors">
+                      <td class="p-2.5">Legacy v0 Super-MoE (Truncated &gt;27% Ash)</td>
+                      <td class="p-2.5 text-right text-negative">1,324.71</td>
+                      <td class="p-2.5 text-right text-negative">1,013.41</td>
+                      <td class="p-2.5 text-right text-negative">-0.541</td>
                     </tr>
                   </tbody>
                 </table>
@@ -452,7 +452,7 @@
 
               <!-- Actual vs Predicted Parity Plot -->
               <div class="border border-surface-border rounded overflow-hidden bg-white p-2">
-                <img id="img-parity" src="/models/actual_vs_predicted.png" alt="Actual vs Predicted GCV Parity Fit" class="w-full h-auto rounded"/>
+                <img id="img-parity" src="/models/v2_actual_vs_predicted.png" alt="coal-v2 Actual vs Predicted Parity Plot" class="w-full h-auto rounded"/>
               </div>
             </div>
 
@@ -556,21 +556,18 @@
       const btnNormal = document.getElementById('btn-normal');
       const btnBit = document.getElementById('btn-bituminous');
       const lblModel = document.getElementById('lbl-model-mode');
-      const imgBeeswarm = document.getElementById('img-beeswarm');
-      const imgParity = document.getElementById('img-parity');
+      const selRegion = document.getElementById('sel-region');
 
       if (type === 'bituminous') {
         btnBit.className = "px-4 py-1.5 rounded transition-all bg-slate-800 text-white font-medium shadow-none";
         btnNormal.className = "px-4 py-1.5 rounded transition-all text-muted hover:text-charcoal";
-        lblModel.innerText = "Bituminous coal (ASTM D388)";
-        imgBeeswarm.src = "/models/shap_summary_bituminous.png";
-        imgParity.src = "/models/actual_vs_predicted_bituminous.png";
+        lblModel.innerText = "Jharia / Coking Specialist Gate";
+        if (selRegion) selRegion.value = "Jharia/Dhanbad";
       } else {
         btnNormal.className = "px-4 py-1.5 rounded transition-all bg-slate-800 text-white font-medium shadow-none";
         btnBit.className = "px-4 py-1.5 rounded transition-all text-muted hover:text-charcoal";
-        lblModel.innerText = "All coal ranks";
-        imgBeeswarm.src = "/models/shap_summary.png";
-        imgParity.src = "/models/actual_vs_predicted.png";
+        lblModel.innerText = "v2 Indian + Global MoE";
+        if (selRegion && selRegion.value === "Jharia/Dhanbad") selRegion.value = "Other_India";
       }
       onSliderDrag();
     }
@@ -737,7 +734,7 @@
         document.getElementById('val-global-mae').innerText = glob.mae.toFixed(1);
         document.getElementById('val-global-r2').innerText = glob.r2.toFixed(3);
         document.getElementById('val-global-cv').innerText = glob.cv_score.toFixed(2) + '%';
-        document.getElementById('lbl-global-samples').innerText = `Full dataset benchmark (${glob.samples.toLocaleString('en-US')} laboratory samples)`;
+        document.getElementById('lbl-global-samples').innerText = `Verified held-out Indian & Global benchmark (${glob.samples.toLocaleString('en-US')} corpus)`;
       }
 
       // Render the Vector SVG Stepped Waterfall Diagram

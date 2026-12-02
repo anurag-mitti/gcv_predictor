@@ -4,9 +4,7 @@ scikit-learn
 xgboost
 lightgbm
 catboost
-mapie
 joblib
 fastapi
 uvicorn
 pydantic
-torch
