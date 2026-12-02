@@ -3,21 +3,20 @@
   "quarantined_train": 144,
   "quarantined_cal": 11,
   "meta_weights_global": [
-    0.1412,
+    0.4358,
     0.0,
-    0.0039,
-    0.0547,
-    0.7943
+    0.114,
+    0.4433
   ],
   "conformal": {
-    "q90_norm": 2.0906,
-    "q95_norm": 2.5504,
-    "q90_flat_kcal": 165.22,
-    "q95_flat_kcal": 200.39,
+    "q90_norm": 2.0439,
+    "q95_norm": 2.9218,
+    "q90_flat_kcal": 160.36,
+    "q95_flat_kcal": 230.32,
     "median_hw90_kcal": 164.74,
-    "median_hw95_kcal": 200.97,
+    "median_hw95_kcal": 230.23,
     "verified_cov90_pct": 89.12,
-    "verified_cov95_pct": 92.05
+    "verified_cov95_pct": 95.82
   },
   "monotonicity_audit": {
     "ash_plus_5_pass": 100,
@@ -245,46 +244,46 @@
       }
     },
     {
-      "model": "v2.6 Regime-Gated MoE (FINAL v2)",
+      "model": "v2.6 Regime-Gated MoE (Pothole-Free FINAL v2)",
       "all_india_test": {
         "n": 257,
-        "rmse_kcal": 259.56,
-        "rmse_mj": 1.087,
-        "mae_kcal": 125.86,
-        "mae_mj": 0.527,
-        "mape_pct": 3.09,
-        "r2": 0.9395,
-        "cil_grade_acc_pct": 68.87
+        "rmse_kcal": 267.86,
+        "rmse_mj": 1.121,
+        "mae_kcal": 124.32,
+        "mae_mj": 0.521,
+        "mape_pct": 3.06,
+        "r2": 0.9356,
+        "cil_grade_acc_pct": 69.65
       },
       "verified_india_test": {
         "n": 239,
-        "rmse_kcal": 119.45,
-        "rmse_mj": 0.5,
-        "mae_kcal": 85.29,
-        "mae_mj": 0.357,
-        "mape_pct": 2.06,
-        "r2": 0.9875,
-        "cil_grade_acc_pct": 73.22
+        "rmse_kcal": 113.9,
+        "rmse_mj": 0.477,
+        "mae_kcal": 79.96,
+        "mae_mj": 0.335,
+        "mape_pct": 1.94,
+        "r2": 0.9886,
+        "cil_grade_acc_pct": 74.06
       },
       "jharia_dhanbad_test": {
         "n": 10,
-        "rmse_kcal": 199.09,
-        "rmse_mj": 0.834,
-        "mae_kcal": 95.75,
-        "mae_mj": 0.401,
-        "mape_pct": 3.67,
-        "r2": 0.9797,
+        "rmse_kcal": 218.57,
+        "rmse_mj": 0.915,
+        "mae_kcal": 106.73,
+        "mae_mj": 0.447,
+        "mape_pct": 4.05,
+        "r2": 0.9756,
         "cil_grade_acc_pct": 60.0
       },
       "high_ash_verified_test": {
         "n": 95,
-        "rmse_kcal": 129.27,
-        "rmse_mj": 0.541,
-        "mae_kcal": 95.92,
-        "mae_mj": 0.402,
-        "mape_pct": 2.85,
-        "r2": 0.9685,
-        "cil_grade_acc_pct": 72.63
+        "rmse_kcal": 125.34,
+        "rmse_mj": 0.525,
+        "mae_kcal": 90.72,
+        "mae_mj": 0.38,
+        "mape_pct": 2.71,
+        "r2": 0.9703,
+        "cil_grade_acc_pct": 74.74
       }
     }
   ]

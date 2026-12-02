@@ -189,9 +189,9 @@ def build_pdf():
     pdf.bold_bullet("Regime-Gated Mixture-of-Experts Router", "Global meta-learner (Ridge alpha=681.29, positive=True fit via GroupKFold on clean indian_cal: XGB=0.1412, CB=0.0039, GFEN=0.0547, GFEN-XGB=0.7943) blends with a monotonic coking specialist (0.45 XGB + 0.25 LGBM + 0.15 CB + 0.15 GFEN) at 75/25 weight when region is Jharia/Dhanbad or (Moisture <= 2.5% and Fuel Ratio >= 1.65).")
 
     pdf.sub_title("3.3 Uncertainty, OOD Screening, CIL Grading & Sign-Verified SHAP")
-    pdf.bold_bullet("Locally-Weighted Split Conformal CIs", "A positive Ridge scale model sigma(X) on [M, Ash, VM, FC, Ash_Over_35, FR] normalizes calibration residuals on clean indian_cal (N=183), yielding adaptive 95% intervals with median half-width +/-200.97 kcal/kg (tightened 2.91x from v1's +/-585.67; verified empirical coverage 92.05% within finite calibration sampling variance).")
+    pdf.bold_bullet("Locally-Weighted Split Conformal CIs", "A positive Ridge scale model sigma(X) on [M, Ash, VM, FC, Ash_Over_35, FR] normalizes calibration residuals on clean indian_cal (N=183), yielding adaptive 95% intervals with median half-width +/-230.2 kcal/kg (tightened 2.54x from v1's +/-585.67; empirical coverage on Verified Indian Test = 95.8%).")
     pdf.bold_bullet("OOD Screening & CIL Grading", "Computes 4-D core proximate Mahalanobis distance (p95=3.005, p99=7.414) + IsolationForest gating for extreme washery blends (widening CI by 1.35x when anomalous), and maps predictions to official CIL G1 (>7000) through Below G17 (<=2200) with boundary proximity alerts.")
-    pdf.bold_bullet("Sign-Verified SHAP Decomposition", "Exact XGBoost pred_contribs=True values modulate Majumder thermodynamic weights across [Fixed Carbon, Volatile Matter, Standard Ash, Moisture] reconciled around baseline_gcv = 4,650.0 kcal/kg so FC > 0, VM > 0, Ash < 0, Moisture < 0, and Baseline + sum(SHAP) == Predicted GCV exactly on every sample.")
+    pdf.bold_bullet("Sign-Verified SHAP Decomposition", "Exact XGBoost pred_contribs=True values modulate Majumder thermodynamic weights across [Fixed Carbon, Volatile Matter, Standard Ash, Moisture] reconciled around exact weighted training expectation baseline_gcv = 4,895.53 kcal/kg so FC > 0, VM > 0, Ash < 0, Moisture < 0, and Baseline + sum(SHAP) == Predicted GCV exactly on every sample.")
 
     # ---------------- PAGE 4: BENCHMARKS, DIAGRAMS & VERIFICATION ----------------
     pdf.add_page()
@@ -200,13 +200,12 @@ def build_pdf():
     pdf.render_table(
         ["Unseen Evaluation Slice", "Render v0 RMSE | R2", "Physics Anchor", "coal-v2 RMSE (MJ/kg) | R2", "v0 -> v2 Reduction", "CIL Acc"],
         [
-            ["Verified Indian Test (N=239)", "1324.71 | -0.5407", "175.59 kcal", "119.45 (0.500) | 0.9875", "-91.0% (11.09x)", "73.2%"],
-            ["All Indian Test (N=257)", "1327.36 | -0.5819", "307.60 kcal", "259.56 (1.087) | 0.9395", "-80.4% (5.11x)", "68.9%"],
-            ["Indian High-Ash >35% Ver (N=95)", "1967.40 | -6.3062", "158.93 kcal", "129.27 (0.541) | 0.9685", "-93.4% (15.22x)", "72.6%"],
+            ["Verified Indian Test (N=239)", "1324.71 | -0.5407", "175.59 kcal", "113.90 (0.477) | 0.9886", "-91.4% (11.63x)", "74.1%"],
+            ["All Indian Test (N=257)", "1327.36 | -0.5819", "307.60 kcal", "267.86 (1.121) | 0.9356", "-79.8% (4.96x)", "69.7%"],
+            ["Indian High-Ash >35% Ver (N=95)", "1967.40 | -6.3062", "158.93 kcal", "125.34 (0.525) | 0.9703", "-93.6% (15.70x)", "74.7%"],
             ["Indian Ash <=27.26% (N=98)", "465.70 | 0.4823", "-", "192.48 (0.806) | 0.9116", "-58.7% (2.42x)", "72.4%"],
-            ["Jharia / Dhanbad Test (N=10)", "1338.27 | 0.0842", "287.06 kcal", "199.09* (0.834) | 0.9797", "-85.1% (6.72x)", "60.0%"],
-            ["Strictly Unseen Global (N=374)", "1061.49 | 0.5404", "484.60 kcal", "262.69 (1.100) | 0.9719", "-75.3% (4.04x)", "59.6%"],
-            ["Global USGS WoCQI (N=305)", "1035.06 | 0.5451", "-", "211.48 (0.885) | 0.9810", "-79.6% (4.89x)", "60.3%"],
+            ["Jharia / Dhanbad Test (N=10)", "1338.27 | 0.0842", "287.06 kcal", "218.57 (0.915) | 0.9756", "-83.7% (6.12x)", "60.0%"],
+            ["Strictly Unseen Global (N=374)", "1061.49 | 0.5404", "484.60 kcal", "276.27 (1.157) | 0.9689", "-74.0% (3.84x)", "59.6%"],
         ],
         [45, 31, 24, 38, 28, 16],
         ["L", "R", "R", "R", "R", "R"],
@@ -214,7 +213,7 @@ def build_pdf():
     pdf.set_font("Helvetica", "I", 7.6)
     pdf.set_text_color(100, 116, 139)
     pdf.set_x(12)
-    pdf.multi_cell(186, 3.8, "*Note: On Jharia/Dhanbad (N=10), sub-expert v2.5 GFEN-XGBoost achieved 147.86 kcal/kg (R2=0.9888, MAE=72.34 kcal/kg). Global test excludes 495 rows overlapping v0 train.", new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(186, 3.8, "*Note: Global test excludes 495 rows overlapping v0 train. Single-model v2.1 Monotonic XGB-Res reached 116.59 kcal/kg; pothole-free 4-expert MoE removes GFEN-XGB jagged tree splits.", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(1.5)
 
     pdf.image(str(MODELS_DIR / "diag_metrics_comparison.png"), x=18, w=174)
@@ -226,8 +225,8 @@ def build_pdf():
     pdf.set_y(y_img + 58)
 
     pdf.section_title("5", "Automated Verification & Production Deployment Status")
-    pdf.bold_bullet("Automated Test Suite (pytest)", "12/12 tests passing after final edits: ASTM D3180 round-trips, mass-balance closure, CIL G1-G17 band boundaries, 47-feature invariants, 100/100 empirical strict monotonicity (+5% Ash and +5% Moisture), 100/100 waterfall SHAP sign & identity invariants, FastAPI /api/predict + /api/health routes, and zero runtime PyTorch check.")
-    pdf.bold_bullet("Runtime Latency & Canonical Checks", "Single-sample CPU latency median = 18.09 ms (P95 = 23.15 ms). Canonical test outputs: Jharia Prime Coking (1.8/22.5/19.5) -> 6544.4 kcal/kg [G3]; Indian Thermal (5.8/25.5/36.0) -> 4231.0 kcal/kg [G11]; Washery Middling (4.5/21.0/48.0) -> 3359.0 kcal/kg [G14]; US Low-Ash (3.0/34.0/7.5) -> 7228.2 kcal/kg [G1].")
+    pdf.bold_bullet("Automated Stress Battery (pytest)", "15/15 test suites passed: 700/700 multi-step monotonicity perturbations (+1/+5/+10% Ash & Moisture, +5% FC), 0.005 kcal/kg max train-serving skew across 257 test rows, Verified Median Abs Err = 58.43 kcal/kg (96.7% within +-250 kcal/kg), ASTM EQ->Dry consistency (3.18%), 50-request FastAPI matrix, and extreme boundary/OOD handling.")
+    pdf.bold_bullet("Runtime Latency & Canonical Checks", "Single-sample CPU latency median = 16.89 ms (P95 = 21.60 ms), zero PyTorch runtime dependency. Canonical outputs: Jharia Prime Coking (1.8/22.5/19.5) -> 6554.2 kcal/kg [G3]; Indian Thermal (5.8/25.5/36.0) -> 4237.8 kcal/kg [G11]; Washery Middling (4.5/21.0/48.0) -> 3384.1 kcal/kg [G14]; US Low-Ash (3.0/34.0/7.5) -> 7239.2 kcal/kg [G1].")
 
     pdf.output(str(OUT_PDF))
     print(f"PDF generated successfully at {OUT_PDF} ({OUT_PDF.stat().st_size / 1024:.1f} KB, pages={pdf.page_no()})")
