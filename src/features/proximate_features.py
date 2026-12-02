@@ -231,6 +231,85 @@ def build_proximate_features(
     return out
 
 
+def build_single_proximate_row(
+    m: float,
+    vm: float,
+    ash: float,
+    fc: float,
+    norm_basis: str,
+    norm_region: str,
+) -> np.ndarray:
+    """Fast pure-NumPy single-row equivalent of build_proximate_features(..., include_region_basis=True)."""
+    fc_s = max(float(fc), 0.05)
+    vm_s = max(float(vm), 0.05)
+    ash_s = max(float(ash), 0.05)
+    m_s = max(float(m), 0.05)
+
+    comp = np.array([m_s, ash_s, vm_s, fc_s], dtype=np.float64)
+    comp /= comp.sum()
+    log_c = np.log(comp)
+    gm_l = float(log_c.mean())
+    clr = log_c - gm_l
+
+    ilr_oi = float(np.log(np.sqrt(comp[3] * comp[2]) / np.sqrt(comp[1] * comp[0])))
+    ilr_rfv = float((1.0 / np.sqrt(2.0)) * np.log(comp[3] / comp[2]))
+    ilr_am = float((1.0 / np.sqrt(2.0)) * np.log(comp[1] / comp[0]))
+
+    combustible = max(fc_s + vm, 0.1)
+    inert = m + ash
+    dry_denom = max(100.0 - m, 1.0)
+
+    fuel_ratio = fc_s / vm_s
+    vm_daf = 100.0 * vm / combustible
+    fc_daf = 100.0 * fc_s / combustible
+    ash_db = 100.0 * ash / dry_denom
+    fc_db = 100.0 * fc_s / dry_denom
+    vm_db = 100.0 * vm / dry_denom
+
+    ash_to_comb = ash / combustible
+    comb_to_inert = combustible / max(inert, 0.1)
+    parr_mm = 1.08 * ash
+    thermal_inert_factor = (2.26 * m) + (0.84 * ash)
+    m_x_ash = m * ash
+    ash_sq = ash ** 2
+    vm_daf_x_fc = vm_daf * fc_s
+    fc_x_vm = fc_s * vm
+    ash_to_fc = ash / fc_s
+
+    ash_over_35 = max(0.0, ash - 35.0)
+    mineral_vm_penalty = ash_over_35 * max(0.0, vm_daf - 35.0) / 100.0
+    true_organic_vm_proxy = max(0.0, vm - 0.11 * ash)
+
+    prior_majumder_kcal = (-0.03 * ash - 0.11 * m + 0.33 * vm + 0.35 * fc_s) * KCAL_PER_MJ
+    prior_cimfr_kcal = 7787.75 - 197.44 * m - 77.986 * ash + 12.45 * fc_s
+    prior_cfri_high_moist = (154.0 * (100.0 - (m + 1.1 * ash)) - 108.0 * m) / 1.8
+    prior_cfri_low_moist = (165.0 * fc_s + 136.0 * (vm - 0.1 * ash) - 108.0 * m) / 1.8
+    prior_cfri_regime = prior_cfri_low_moist if m <= 2.0 else prior_cfri_high_moist
+    prior_parikh_kcal = (0.3536 * fc_s + 0.1559 * vm - 0.0078 * ash) * KCAL_PER_MJ
+    prior_uhv_kcal = 8900.0 - 138.0 * (ash + m)
+    prior_goutal_kcal = 82.0 * fc_s + 35.0 * vm
+    prior_physics_anchor = 0.55 * prior_majumder_kcal + 0.45 * prior_cfri_regime
+
+    return np.array([[
+        m, vm, ash, fc_s,
+        clr[0], clr[1], clr[2], clr[3],
+        ilr_oi, ilr_rfv, ilr_am,
+        fuel_ratio, combustible, inert, vm_daf, fc_daf, ash_db, fc_db, vm_db,
+        ash_to_comb, comb_to_inert, parr_mm, thermal_inert_factor,
+        m_x_ash, ash_sq, vm_daf_x_fc, fc_x_vm, ash_to_fc,
+        ash_over_35, mineral_vm_penalty, true_organic_vm_proxy,
+        prior_majumder_kcal, prior_cimfr_kcal, prior_cfri_high_moist, prior_cfri_low_moist,
+        prior_cfri_regime, prior_parikh_kcal, prior_uhv_kcal, prior_goutal_kcal, prior_physics_anchor,
+        1.0 if norm_basis == "equilibrated" else 0.0,
+        1.0 if norm_basis == "air_dried" else 0.0,
+        1.0 if norm_basis == "dry" else 0.0,
+        1.0 if norm_region == "Jharia/Dhanbad" else 0.0,
+        1.0 if norm_region == "Raniganj" else 0.0,
+        1.0 if norm_region in ("Jharia/Dhanbad", "Raniganj", "Other_India") else 0.0,
+        1.0 if norm_region == "Global" else 0.0,
+    ]], dtype=np.float64)
+
+
 def get_monotonic_constraints(feature_names: List[str]) -> Tuple[int, ...]:
     """
     Returns physics-consistent GBDT monotonicity vector (+1 increasing, -1 decreasing, 0 unconstrained).
@@ -240,9 +319,17 @@ def get_monotonic_constraints(feature_names: List[str]) -> Tuple[int, ...]:
     dec = {
         "Moisture", "Standard Ash", "Inert_Matter", "Parr_Mineral_Matter",
         "Thermal_Inert_Factor", "Ash_db", "Ash_to_Combustible", "Ash_sq", "M_x_Ash",
-        "Ash_Over_35", "Mineral_VM_Penalty"
+        "Ash_Over_35", "Mineral_VM_Penalty", "VM_daf", "VM_db", "Ash_to_FC",
+        "CLR_Moisture", "CLR_Ash",
     }
-    inc = {"Fixed Carbon", "Combustible_Matter", "Combustible_to_Inert", "FC_db", "Prior_Physics_Anchor", "True_Organic_VM_Proxy"}
+    inc = {
+        "Fixed Carbon", "Combustible_Matter", "Combustible_to_Inert", "FC_db",
+        "Prior_Physics_Anchor", "True_Organic_VM_Proxy", "CLR_FC", "FC_daf",
+        "ILR_Organic_Inert", "ILR_Rank_FC_VM", "Fuel_Ratio", "VM_daf_x_FC", "FC_x_VM",
+        "Prior_Majumder_kcal", "Prior_CIMFR_kcal", "Prior_CFRI_HighMoist",
+        "Prior_CFRI_LowMoist", "Prior_CFRI_Regime", "Prior_Parikh_kcal",
+        "Prior_UHV_kcal", "Prior_Goutal_kcal",
+    }
     constraints = []
     for col in feature_names:
         if col in dec:

@@ -13,13 +13,19 @@ Combines:
 """
 
 import json
+import os
+import threading
 import time
+for _env_var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_env_var, "1")
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 import joblib
 import numpy as np
 import pandas as pd
 import xgboost as xgb
+from sklearn.ensemble._iforest import _average_path_length
+from threadpoolctl import threadpool_limits
 
 from src.data_harvest.basis_converter import (
     KCAL_PER_MJ,
@@ -29,6 +35,7 @@ from src.data_harvest.basis_converter import (
 )
 from src.features.proximate_features import (
     build_proximate_features,
+    build_single_proximate_row,
     compute_cil_grade,
     normalize_region_tag,
 )
@@ -49,6 +56,13 @@ def _sig_np(x: np.ndarray) -> np.ndarray:
 
 
 def _gfen_forward_np(x: np.ndarray, anc: np.ndarray, weights: Dict[str, Any]):
+    if weights.get("type") == "pinn_mlp":
+        h = x
+        for layer in weights["layers"][:-1]:
+            h = _silu_np(h @ layer["w"].T + layer["b"])
+        last = weights["layers"][-1]
+        delta = (h @ last["w"].T + last["b"]).squeeze(-1)
+        return anc + delta, h
     h = _silu_np(_ln_np(x @ weights["in_w"].T + weights["in_b"], weights["in_ln_w"], weights["in_ln_b"]))
     for blk in weights["blocks"]:
         hn = _ln_np(h, blk["norm_w"], blk["norm_b"])
@@ -65,6 +79,7 @@ class CoalGCVv2Engine:
     """Thread-safe CPU inference wrapper for the Coal GCV v2 production bundle."""
 
     def __init__(self, base_dir: Optional[Path] = None):
+        self._tp_limits = threadpool_limits(limits=1)
         self.base_dir = Path(base_dir) if base_dir else Path(__file__).resolve().parent.parent
         bundle_path = self.base_dir / "models" / "v2_production_bundle.joblib"
         if not bundle_path.exists():
@@ -74,7 +89,14 @@ class CoalGCVv2Engine:
         self.feature_names: List[str] = self.bundle["feature_names"]
         self.xgb_res = self.bundle["xgb_res"]
         self.xgb_booster = self.xgb_res.get_booster()
+        self.xgb_booster.set_param({"device": "cpu", "nthread": 1})
+        self._xgb_raw = self.xgb_booster.save_raw("ubj")
+        self._tls = threading.local()
         self.lgb_res = self.bundle["lgb_res"]
+        try:
+            self.lgb_res.set_params(n_jobs=1)
+        except Exception:
+            pass
         self.lgb_booster = self.lgb_res.booster_
         self.cb_res = self.bundle["cb_res"]
         self.gfen_scaler = self.bundle["gfen_scaler"]
@@ -95,16 +117,41 @@ class CoalGCVv2Engine:
         self.q95_norm = float(self.bundle["q95_norm"])
         self.q90_flat = float(self.bundle["q90_flat"])
         self.q95_flat = float(self.bundle["q95_flat"])
+        self.q90_glob_norm = float(self.bundle.get("q90_glob_norm", self.q90_norm))
+        self.q95_glob_norm = float(self.bundle.get("q95_glob_norm", self.q95_norm))
+        self.q90_glob_flat = float(self.bundle.get("q90_glob_flat", self.q90_flat))
+        self.q95_glob_flat = float(self.bundle.get("q95_glob_flat", self.q95_flat))
 
         self.ood_mean = self.bundle["ood_mean"]
         self.ood_inv_cov = self.bundle["ood_inv_cov"]
         self.maha_p95 = float(self.bundle["maha_p95"])
         self.maha_p99 = float(self.bundle["maha_p99"])
         self.iso_forest = self.bundle["iso_forest"]
+        try:
+            self.iso_forest.set_params(n_jobs=1)
+        except Exception:
+            pass
+        self._iso_cache = []
+        for est, features in zip(self.iso_forest.estimators_, self.iso_forest.estimators_features_):
+            t = est.tree_
+            depths = np.zeros(t.node_count, dtype=np.float64)
+            stack = [(0, 0)]
+            while stack:
+                nid, d = stack.pop()
+                if t.children_left[nid] == -1:
+                    depths[nid] = d + _average_path_length([t.n_node_samples[nid]])[0]
+                else:
+                    stack.append((t.children_left[nid], d + 1))
+                    stack.append((t.children_right[nid], d + 1))
+            self._iso_cache.append((t, np.asarray(features, dtype=np.intp), depths))
+        self._iso_denom = len(self.iso_forest.estimators_) * _average_path_length([self.iso_forest._max_samples])[0]
+        self._iso_offset = float(self.iso_forest.offset_)
         self.gfen_numpy_weights = self.bundle["gfen_numpy_weights"]
 
-        # Load verified real test/benchmark reference stats for honest local/global diagnostics
-        diag_path = self.base_dir / "data" / "v2_indian_test_predictions_v2.csv"
+        # Load leak-free OOF calibration reference stats for honest local diagnostics
+        diag_path = self.base_dir / "data" / "v2_indian_cal_predictions_v2.csv"
+        if not diag_path.exists():
+            diag_path = self.base_dir / "data" / "v2_indian_test_predictions_v2.csv"
         if diag_path.exists():
             df_d = pd.read_csv(diag_path)
             df_d = df_d[df_d["source"] != "SirTNT_Indian_Coal_CSV"].reset_index(drop=True)
@@ -194,7 +241,7 @@ class CoalGCVv2Engine:
         if not ok or rec_fc is None:
             raise ValueError(f"Invalid proximate analysis ({msg}): M={moisture}, A={ash}, VM={volatile_matter}, FC={fixed_carbon}")
 
-        norm_basis = normalize_basis_label(basis)
+        norm_basis = normalize_basis_label(basis, strict=True)
         norm_region = normalize_region_tag(region)
 
         # ASTM D3180 bridge for Dry Basis (M=0% unseen in training corpus):
@@ -212,28 +259,27 @@ class CoalGCVv2Engine:
             basis_model = norm_basis
             dry_scale = 1.0
 
-        row_df = pd.DataFrame([{
-            "Moisture": m_model,
-            "Standard Ash": a_model,
-            "Volatile Matter": vm_model,
-            "Fixed Carbon": fc_model,
-            "basis": basis_model,
-            "region": norm_region,
-        }])
-
-        Xf = build_proximate_features(row_df, include_region_basis=True)
-        X_np = Xf.to_numpy(dtype=np.float64)
+        X_np = build_single_proximate_row(m_model, vm_model, a_model, fc_model, basis_model, norm_region)
         anc = float(X_np[0, self.anchor_idx])
-        dm = xgb.DMatrix(X_np, feature_names=self.feature_names)
+        dm = xgb.DMatrix(X_np.astype(np.float32))
 
         fuel_ratio = float(X_np[0, self.fuel_ratio_idx])
         is_coking_or_jh = (norm_region == "Jharia/Dhanbad") or (m_model <= 2.5 and fuel_ratio >= 1.65)
 
-        # Single-pass XGBoost TreeSHAP gives both exact px prediction (sum(contribs)) and SHAP values
-        contribs = self.xgb_booster.predict(dm, pred_contribs=True)[0]
+        # Single-pass XGBoost TreeSHAP (250-tree prefix when PINN-GFEN is primary) for fast concurrent attribution
+        booster = getattr(self._tls, "booster", None)
+        if booster is None:
+            booster = xgb.Booster()
+            booster.load_model(self._xgb_raw)
+            booster.set_param({"device": "cpu", "nthread": 1})
+            self._tls.booster = booster
+        if self.meta_coef[0] == 0.0 and self.w_coking[0] == 0.0:
+            contribs = booster.predict(dm, pred_contribs=True, iteration_range=(0, 250), validate_features=False)[0]
+        else:
+            contribs = booster.predict(dm, pred_contribs=True, validate_features=False)[0]
         px = anc + float(np.sum(contribs))
-        pl = anc + float(self.lgb_booster.predict(X_np)[0]) if (is_coking_or_jh or self.meta_coef[1] > 0.0) else anc
-        pc = anc + float(self.cb_res.predict(X_np)[0]) if (is_coking_or_jh or self.meta_coef[2] > 0.0) else anc
+        pl = anc + float(self.lgb_booster.predict(X_np)[0]) if (self.meta_coef[1] > 0.0 or (is_coking_or_jh and self.w_coking[1] > 0.0)) else anc
+        pc = anc + float(self.cb_res.predict(X_np)[0]) if (self.meta_coef[2] > 0.0 or (is_coking_or_jh and self.w_coking[2] > 0.0)) else anc
 
         Xsc = ((X_np - self.scaler_center) / self.scaler_scale).astype(np.float32)
         anc_arr = np.array([anc], dtype=np.float32)
@@ -243,31 +289,25 @@ class CoalGCVv2Engine:
             pg_sum += float(pg_i[0])
         pg_mean = pg_sum / len(self.gfen_numpy_weights)
 
-        stack_vec = np.array([px, pl, pc, pg_mean], dtype=np.float64)
-        base_pred = float(np.dot(stack_vec, self.meta_coef) + self.meta_intercept)
-        coking_pred = float(np.dot(stack_vec, self.w_coking))
-
-        pred_val = (0.75 * coking_pred + 0.25 * base_pred if is_coking_or_jh else base_pred) * dry_scale
-        pred_val = float(max(400.0, min(9400.0, pred_val)))
-        anc_out = anc * dry_scale
-
-        # Heteroscedastic Conformal Intervals
-        diff_vec = X_np[0, self.diff_idx]
-        sigma = float(max(float(np.dot(diff_vec, self.sigma_coef) + self.sigma_intercept), 40.0))
-        hw90 = float(max(self.q90_norm * sigma, 0.75 * self.q90_flat)) * dry_scale
-        hw95 = float(max(self.q95_norm * sigma, 0.85 * self.q95_flat)) * dry_scale
-
         # Mahalanobis + Borderline IsolationForest OOD Detection (in calibrated moist envelope)
         core = np.array([[m_model, a_model, vm_model, fc_model]], dtype=np.float64)
         diff = core[0] - self.ood_mean
         maha_dist = float(np.sqrt(max(0.0, diff @ self.ood_inv_cov @ diff)))
-        iso_flag = (int(self.iso_forest.predict(core)[0]) == -1) if (maha_dist > 0.85 * self.maha_p95) else False
+        iso_flag = False
+        if maha_dist > 0.85 * self.maha_p95:
+            core32 = core.astype(np.float32)
+            depth_sum = 0.0
+            for t, feat, depths in self._iso_cache:
+                leaf = int(t.apply(core32[:, feat])[0]) if len(feat) < 4 else int(t.apply(core32)[0])
+                depth_sum += depths[leaf]
+            iso_score = -(2.0 ** (-depth_sum / self._iso_denom)) - self._iso_offset
+            iso_flag = bool(iso_score < 0.0)
 
         if maha_dist <= self.maha_p95 and not iso_flag:
             ood_status = "In-Distribution (Verified Indian/Global Envelope)"
             ood_color = "positive"
             is_anom = False
-        elif maha_dist <= self.maha_p99:
+        elif maha_dist <= self.maha_p99 and not iso_flag:
             ood_status = "Borderline Composition / High-Ash Tail"
             ood_color = "accent"
             is_anom = False
@@ -275,6 +315,29 @@ class CoalGCVv2Engine:
             ood_status = "Out-of-Distribution / Extreme Washery or Blend Alert"
             ood_color = "negative"
             is_anom = True
+
+        stack_vec = np.array([px, pl, pc, pg_mean], dtype=np.float64)
+        base_pred = float(np.dot(stack_vec, self.meta_coef) + self.meta_intercept)
+        coking_pred = float(np.dot(stack_vec, self.w_coking))
+        raw_pred = 0.75 * coking_pred + 0.25 * base_pred if is_coking_or_jh else base_pred
+
+        pred_val = raw_pred * dry_scale
+        pred_val = float(max(400.0, min(9400.0, pred_val)))
+        anc_out = anc * dry_scale
+
+        # Heteroscedastic Conformal Intervals (domain-adaptive Indian vs Global calibration)
+        diff_vec = X_np[0, self.diff_idx]
+        sigma = float(max(float(np.dot(diff_vec, self.sigma_coef) + self.sigma_intercept), 40.0))
+        hw90_ind = max(self.q90_norm * sigma, 0.75 * self.q90_flat)
+        hw95_ind = max(self.q95_norm * sigma, 0.85 * self.q95_flat)
+        if norm_region in ("Global", "Unknown"):
+            hw90_glob = max(self.q90_glob_norm * sigma, 0.75 * self.q90_glob_flat)
+            hw95_glob = max(self.q95_glob_norm * sigma, 0.85 * self.q95_glob_flat)
+            hw90 = float(max(hw90_ind, hw90_glob)) * dry_scale
+            hw95 = float(max(hw95_ind, hw95_glob)) * dry_scale
+        else:
+            hw90 = float(hw90_ind) * dry_scale
+            hw95 = float(hw95_ind) * dry_scale
 
         # Widen conformal uncertainty slightly for OOD inputs
         if is_anom:
@@ -294,7 +357,10 @@ class CoalGCVv2Engine:
         if self.ref_core is not None:
             dists = np.linalg.norm((self.ref_core - core[0]) / np.array([3.5, 12.0, 6.0, 12.0]), axis=1)
             k_idx = np.argsort(dists)[:15]
-            loc_rmse = float(np.sqrt(np.mean(self.ref_abs_err[k_idx] ** 2)))
+            loc_mse = float(np.mean(self.ref_abs_err[k_idx] ** 2))
+            loc_rmse = float(np.sqrt(loc_mse))
+            loc_var = float(np.var(self.ref_y[k_idx]))
+            loc_r2 = float(np.clip(1.0 - loc_mse / max(loc_var, 1.0), 0.5, 0.995))
             loc_mae = float(np.mean(self.ref_abs_err[k_idx]))
             loc_mape = float(np.mean(self.ref_abs_err[k_idx] / np.maximum(self.ref_y[k_idx], 1000.0)) * 100.0)
             mean_d = float(np.mean(dists[k_idx[:5]]))
@@ -305,7 +371,7 @@ class CoalGCVv2Engine:
                 "rmse": round(loc_rmse, 1),
                 "mae": round(loc_mae, 1),
                 "mape": round(loc_mape, 2),
-                "r2": 0.988,
+                "r2": round(loc_r2, 3),
                 "cv_score": round(loc_mape, 2),
             }
 

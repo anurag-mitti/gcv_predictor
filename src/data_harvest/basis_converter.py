@@ -33,9 +33,9 @@ def convert_gcv_to_kcal(value: float, unit: str = "kcal/kg") -> float:
     raise ValueError(f"Unsupported GCV unit: {unit}")
 
 
-def normalize_basis_label(basis: Optional[str]) -> str:
+def normalize_basis_label(basis: Optional[str], strict: bool = False) -> str:
     """Maps variant reporting basis strings onto canonical basis names."""
-    if not basis or str(basis).strip().lower() in ("", "nan", "none", "unknown"):
+    if basis is None or str(basis).strip().lower() in ("", "nan", "none", "unknown"):
         return "air_dried"
     b = str(basis).strip().lower()
     if any(k in b for k in ("eq", "equil", "60%", "40c", "40°c")):
@@ -46,6 +46,8 @@ def normalize_basis_label(basis: Optional[str]) -> str:
         return "as_received"
     if b in ("d", "db", "dry", "dry basis"):
         return "dry"
+    if strict:
+        raise ValueError(f"Unsupported reporting basis '{basis}'. Valid bases: equilibrated, air_dried, as_received, dry.")
     return "air_dried"
 
 
