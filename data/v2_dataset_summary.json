@@ -1,0 +1,110 @@
+{
+  "raw_rows_before_dedup": 14057,
+  "duplicates_removed": 4077,
+  "total_clean_dedup_rows": 9980,
+  "total_indian_rows": 1287,
+  "total_indian_unique_seams": 759,
+  "total_jharia_dhanbad_rows": 35,
+  "by_region": {
+    "Global": 8693,
+    "Other_India": 1230,
+    "Jharia/Dhanbad": 35,
+    "Raniganj": 22
+  },
+  "by_basis": {
+    "as_received": 8220,
+    "air_dried": 1217,
+    "equilibrated": 543
+  },
+  "by_source": {
+    "USGS_COALQUAL_Raw": 6728,
+    "WoCQI_v1_1": 1115,
+    "GFEN_2026_Sakhare_Suppl": 1073,
+    "GitHub_Kumaraman": 500,
+    "WoCQI_ADD_Post1990": 210,
+    "WoCQI_ADD_Pre1990": 160,
+    "SirTNT_Indian_Coal_CSV": 79,
+    "GitHub_Yuoyuchao_Lit": 60,
+    "PMC12623970_CIMFR_Jharia": 34,
+    "PMC11605091_Bokaro": 7,
+    "PMC10507629_Raniganj": 5,
+    "GitHub_Yuoyuchao_Exp": 5,
+    "Figshare_7951163_IITISM_Dhanbad": 1,
+    "PMC12318060_BITSindri_Dhanbad": 1,
+    "PMC12388832": 1,
+    "PMC12956303": 1
+  },
+  "indian_by_source": {
+    "GFEN_2026_Sakhare_Suppl": 1073,
+    "WoCQI_v1_1": 88,
+    "SirTNT_Indian_Coal_CSV": 79,
+    "PMC12623970_CIMFR_Jharia": 33,
+    "PMC11605091_Bokaro": 7,
+    "PMC10507629_Raniganj": 5,
+    "Figshare_7951163_IITISM_Dhanbad": 1,
+    "PMC12318060_BITSindri_Dhanbad": 1
+  },
+  "indian_by_coalfield": {
+    "SCCL_Southern_India": 651,
+    "WCL_Central_India": 422,
+    "India_Sohagpur": 79,
+    "Jharia_Barakar": 33,
+    "WCL_India": 29,
+    "SECL_India": 16,
+    "NCL_India": 14,
+    "MCL_India": 13,
+    "India_Rajasthan": 8,
+    "SCFL_India": 7,
+    "Bokaro_Damodar_Valley": 7,
+    "Raniganj_Durgapur": 5,
+    "Jharia_IITISM_Dhanbad": 1,
+    "Dhanbad_Jharkhand": 1,
+    "India_Raniganj": 1
+  },
+  "indian_ash_stats": {
+    "min": 2.84,
+    "median": 31.66,
+    "max": 67.04,
+    "gt_25_pct": 861,
+    "gt_35_pct": 520,
+    "gt_45_pct": 200
+  },
+  "global_high_ash_gt_27": 611,
+  "indian_gcv_stats": {
+    "min": 1771.0,
+    "median": 4537.0,
+    "max": 8355.0
+  },
+  "basis_conversion_lab_verification": {
+    "paired_indian_assays_tested": 528,
+    "mean_abs_gcv_diff_kcal": 0.35,
+    "max_abs_gcv_diff_kcal": 29.77
+  },
+  "rows_with_ultimate_aux": 8623,
+  "parser_stage_stats": {
+    "GFEN_2026_Indian_WCL_SCCL": {
+      "accepted_raw": 1092,
+      "dropped": 8
+    },
+    "SirTNT_Indian_CIL_Subsidiaries": {
+      "accepted_raw": 79,
+      "dropped": 0
+    },
+    "EuropePMC_Indian_Jharia_Bokaro_Raniganj": {
+      "accepted_raw": 53,
+      "dropped": 0
+    },
+    "USGS_WoCQI_World_and_India": {
+      "accepted_raw": 1486,
+      "dropped": 469
+    },
+    "USGS_COALQUAL_Full_Physical": {
+      "accepted_raw": 6755,
+      "dropped": 883
+    },
+    "GitHub_Supplement_Real": {
+      "accepted_raw": 4596,
+      "dropped": 0
+    }
+  }
+}

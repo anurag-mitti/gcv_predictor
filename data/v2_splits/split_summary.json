@@ -1,0 +1,21 @@
+{
+  "counts_by_split": {
+    "global_train": 7824,
+    "global_test": 869,
+    "indian_train": 836,
+    "indian_test": 257,
+    "indian_cal": 194
+  },
+  "indian_train_rows": 836,
+  "indian_cal_rows": 194,
+  "indian_test_rows": 257,
+  "indian_test_jharia_dhanbad": 10,
+  "indian_test_raniganj": 6,
+  "indian_test_high_ash_gt35": 103,
+  "indian_test_ash_bins": {
+    "lt_20": 48,
+    "20_to_35": 106,
+    "gt_35": 103
+  },
+  "zero_group_overlap_verified": true
+}

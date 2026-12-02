@@ -26,3 +26,5 @@ catboost_info/
 # Report binaries
 *.docx
 *.pdf
+data/raw_harvest/
+.pytest_cache/

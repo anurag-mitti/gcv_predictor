@@ -110,35 +110,58 @@
         <!-- Laboratory Inputs -->
         <div class="bg-surface border border-surface-border rounded-lg p-5 flex flex-col gap-4">
           <div class="border-b border-surface-border-subtle pb-2.5 flex items-center justify-between">
-            <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-charcoal">Laboratory Inputs</h2>
-            <span class="text-xs text-muted" id="lbl-model-mode">All coal ranks</span>
+            <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-charcoal">Laboratory Inputs (Proximate Only)</h2>
+            <span class="text-xs text-muted" id="lbl-model-mode">v2 Indian + Global MoE</span>
+          </div>
+
+          <!-- Basis & Coalfield / Region Selectors -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="flex flex-col gap-1">
+              <label for="sel-basis" class="text-[11px] text-slate-700 font-medium">Reporting Basis</label>
+              <select id="sel-basis" onchange="onSliderDrag()" class="bg-surface-card border border-surface-border rounded px-2 py-1 text-xs font-mono text-charcoal focus:outline-none focus:border-slate-600">
+                <option value="equilibrated" selected>Equilibrated (40°C/60% RH)</option>
+                <option value="air_dried">Air-Dried (ADB)</option>
+                <option value="as_received">As-Received (ARB)</option>
+                <option value="dry">Dry Basis (DB)</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="sel-region" class="text-[11px] text-slate-700 font-medium">Coalfield / Region</label>
+              <select id="sel-region" onchange="onSliderDrag()" class="bg-surface-card border border-surface-border rounded px-2 py-1 text-xs font-mono text-charcoal focus:outline-none focus:border-slate-600">
+                <option value="Jharia/Dhanbad">Jharia / Dhanbad (BCCL)</option>
+                <option value="Raniganj">Raniganj (ECL)</option>
+                <option value="Other_India" selected>Other Indian Basin</option>
+                <option value="Global">Global / Non-Indian</option>
+                <option value="Unknown">Unknown (Auto Fallback)</option>
+              </select>
+            </div>
           </div>
 
           <!-- Moisture Slider -->
           <div class="flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <label for="slider-moisture" class="text-xs text-slate-700 font-medium">Moisture (%)</label>
-              <input id="num-moisture" type="number" step="0.1" min="0" max="40" class="w-16 bg-surface border border-surface-border rounded px-2 py-0.5 text-right font-mono text-charcoal text-xs font-semibold focus:outline-none focus:border-slate-600" value="10.0"/>
+              <input id="num-moisture" type="number" step="0.1" min="0" max="45" class="w-16 bg-surface border border-surface-border rounded px-2 py-0.5 text-right font-mono text-charcoal text-xs font-semibold focus:outline-none focus:border-slate-600" value="5.5"/>
             </div>
-            <input id="slider-moisture" type="range" min="0" max="40" step="0.1" value="10.0" class="w-full" oninput="onSliderDrag()"/>
+            <input id="slider-moisture" type="range" min="0" max="45" step="0.1" value="5.5" class="w-full" oninput="onSliderDrag()"/>
           </div>
 
           <!-- Volatile Matter Slider -->
           <div class="flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <label for="slider-vm" class="text-xs text-slate-700 font-medium">Volatile Matter (%)</label>
-              <input id="num-vm" type="number" step="0.1" min="0" max="60" class="w-16 bg-surface border border-surface-border rounded px-2 py-0.5 text-right font-mono text-charcoal text-xs font-semibold focus:outline-none focus:border-slate-600" value="25.0"/>
+              <input id="num-vm" type="number" step="0.1" min="0.5" max="60" class="w-16 bg-surface border border-surface-border rounded px-2 py-0.5 text-right font-mono text-charcoal text-xs font-semibold focus:outline-none focus:border-slate-600" value="24.0"/>
             </div>
-            <input id="slider-vm" type="range" min="0" max="60" step="0.1" value="25.0" class="w-full" oninput="onSliderDrag()"/>
+            <input id="slider-vm" type="range" min="0.5" max="60" step="0.1" value="24.0" class="w-full" oninput="onSliderDrag()"/>
           </div>
 
           <!-- Standard Ash Slider -->
           <div class="flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <label for="slider-ash" class="text-xs text-slate-700 font-medium">Standard Ash (%)</label>
-              <input id="num-ash" type="number" step="0.1" min="0" max="55" class="w-16 bg-surface border border-surface-border rounded px-2 py-0.5 text-right font-mono text-charcoal text-xs font-semibold focus:outline-none focus:border-slate-600" value="15.0"/>
+              <input id="num-ash" type="number" step="0.1" min="0.2" max="68" class="w-16 bg-surface border border-surface-border rounded px-2 py-0.5 text-right font-mono text-charcoal text-xs font-semibold focus:outline-none focus:border-slate-600" value="35.0"/>
             </div>
-            <input id="slider-ash" type="range" min="0" max="55" step="0.1" value="15.0" class="w-full" oninput="onSliderDrag()"/>
+            <input id="slider-ash" type="range" min="0.2" max="68" step="0.1" value="35.0" class="w-full" oninput="onSliderDrag()"/>
           </div>
 
           <!-- Material Balance Stacked Bar -->
@@ -278,8 +301,12 @@
         
         <!-- 1. PREDICTION HERO CARD -->
         <div class="bg-surface border border-surface-border rounded-lg p-6 flex flex-col gap-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between flex-wrap gap-2">
             <span class="text-xs font-mono uppercase tracking-wider text-muted font-medium">Predicted Gross Calorific Value</span>
+            <div class="flex items-center gap-2 font-mono text-[11px]">
+              <span id="badge-cil-grade" class="px-2 py-0.5 rounded font-semibold bg-amber-50 text-amber-900 border border-amber-200">CIL Grade: G8 (4,901–5,200)</span>
+              <span id="badge-conformal-ci" class="px-2 py-0.5 rounded font-semibold bg-slate-100 text-slate-800 border border-slate-300">95% CI: [-- – --]</span>
+            </div>
           </div>
           
           <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
@@ -500,11 +527,16 @@
       document.getElementById('lbl-ash').innerText = ash.toFixed(1) + '%';
       document.getElementById('lbl-fc').innerText = fc.toFixed(1) + '%';
 
+      const basisVal = document.getElementById('sel-basis') ? document.getElementById('sel-basis').value : 'equilibrated';
+      const regionVal = document.getElementById('sel-region') ? document.getElementById('sel-region').value : 'Unknown';
+
       // Stream prediction request continuously without debounce pausing
       dispatchStream({
         moisture: m,
         volatile_matter: vm,
         ash: ash,
+        basis: basisVal,
+        region: regionVal,
         model_type: currentModel
       });
     }
@@ -604,15 +636,21 @@
       const shap = data.shap;
       const loc = data.local_metrics;
 
-      // Hero GCV
+      // Hero GCV & CIL Grade + Conformal CI
       document.getElementById('val-hero-gcv').innerText = Math.round(pred.gcv_kcal).toLocaleString('en-US');
       const mjVal = pred.mj_kg !== undefined ? pred.mj_kg : (pred.gcv_mj !== undefined ? pred.gcv_mj : 0);
       const btuVal = pred.btu_lb !== undefined ? pred.btu_lb : (pred.gcv_btu !== undefined ? pred.gcv_btu : 0);
       document.getElementById('val-hero-mj').innerText = mjVal.toFixed(2);
       document.getElementById('val-hero-btu').innerText = Math.round(btuVal).toLocaleString('en-US');
-      const valCiElem = document.getElementById('val-ci');
-      if (valCiElem) {
-        valCiElem.remove();
+
+      const cilBadge = document.getElementById('badge-cil-grade');
+      if (cilBadge && pred.cil_grade) {
+        const warnTxt = pred.grade_boundary_warning ? ' ⚠ Near Cutoff' : '';
+        cilBadge.innerText = `CIL Grade: ${pred.cil_grade} (${pred.cil_band_kcal})${warnTxt}`;
+      }
+      const ciBadge = document.getElementById('badge-conformal-ci');
+      if (ciBadge && pred.ci_low !== undefined && pred.ci_high !== undefined) {
+        ciBadge.innerText = `95% CI: [${Math.round(pred.ci_low).toLocaleString('en-US')} – ${Math.round(pred.ci_high).toLocaleString('en-US')}]`;
       }
 
       // OOD Authenticity Guardrail

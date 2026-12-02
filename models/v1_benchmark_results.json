@@ -1,0 +1,526 @@
+{
+  "runtime_sec": 529.53,
+  "best_domain_params": {
+    "w_ind": 18.640305039823893,
+    "w_dhanbad": 28.167335087921817,
+    "w_hi_ash": 1.34510660139482,
+    "n_estimators": 800,
+    "learning_rate": 0.028375654443357982,
+    "max_depth": 6,
+    "subsample": 0.8175638627978052,
+    "colsample_bytree": 0.8024257663742236,
+    "reg_alpha": 8.270898135587412,
+    "reg_lambda": 3.8943658871084277
+  },
+  "meta_weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.5284,
+    0.4617,
+    0.0
+  ],
+  "conformal": {
+    "q90_kcal": 207.46,
+    "q95_kcal": 585.67,
+    "emp_cov90": 86.38,
+    "emp_cov95": 96.89
+  },
+  "results": [
+    {
+      "model": "1a. Majumder (2008) Formula",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 307.32,
+        "rmse_mj": 1.287,
+        "mae_kcal": 169.07,
+        "mae_mj": 0.708,
+        "mape_pct": 4.03,
+        "r2": 0.9152,
+        "cil_grade_acc_pct": 51.75
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 358.73,
+        "rmse_mj": 1.502,
+        "mae_kcal": 311.49,
+        "mae_mj": 1.304,
+        "mape_pct": 7.94,
+        "r2": 0.9342,
+        "cil_grade_acc_pct": 20.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 361.78,
+        "rmse_mj": 1.515,
+        "mae_kcal": 177.45,
+        "mae_mj": 0.743,
+        "mape_pct": 5.14,
+        "r2": 0.78,
+        "cil_grade_acc_pct": 56.31
+      }
+    },
+    {
+      "model": "1b. CFRI Dhanbad Statutory",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 323.21,
+        "rmse_mj": 1.353,
+        "mae_kcal": 169.14,
+        "mae_mj": 0.708,
+        "mape_pct": 4.18,
+        "r2": 0.9062,
+        "cil_grade_acc_pct": 56.81
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 285.11,
+        "rmse_mj": 1.194,
+        "mae_kcal": 182.21,
+        "mae_mj": 0.763,
+        "mape_pct": 5.91,
+        "r2": 0.9584,
+        "cil_grade_acc_pct": 60.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 361.68,
+        "rmse_mj": 1.514,
+        "mae_kcal": 177.74,
+        "mae_mj": 0.744,
+        "mape_pct": 5.26,
+        "r2": 0.7801,
+        "cil_grade_acc_pct": 63.11
+      }
+    },
+    {
+      "model": "1c. Physics Anchor (Blend)",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 307.6,
+        "rmse_mj": 1.288,
+        "mae_kcal": 163.86,
+        "mae_mj": 0.686,
+        "mape_pct": 3.99,
+        "r2": 0.915,
+        "cil_grade_acc_pct": 53.7
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 287.06,
+        "rmse_mj": 1.202,
+        "mae_kcal": 193.56,
+        "mae_mj": 0.81,
+        "mape_pct": 6.01,
+        "r2": 0.9579,
+        "cil_grade_acc_pct": 50.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 359.08,
+        "rmse_mj": 1.503,
+        "mae_kcal": 172.17,
+        "mae_mj": 0.721,
+        "mape_pct": 5.05,
+        "r2": 0.7833,
+        "cil_grade_acc_pct": 59.22
+      }
+    },
+    {
+      "model": "1d. Robust Huber (Indian Only)",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 297.83,
+        "rmse_mj": 1.247,
+        "mae_kcal": 154.98,
+        "mae_mj": 0.649,
+        "mape_pct": 3.79,
+        "r2": 0.9204,
+        "cil_grade_acc_pct": 57.59
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 461.52,
+        "rmse_mj": 1.932,
+        "mae_kcal": 278.58,
+        "mae_mj": 1.166,
+        "mape_pct": 9.3,
+        "r2": 0.8911,
+        "cil_grade_acc_pct": 40.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 367.61,
+        "rmse_mj": 1.539,
+        "mae_kcal": 169.98,
+        "mae_mj": 0.712,
+        "mape_pct": 5.08,
+        "r2": 0.7729,
+        "cil_grade_acc_pct": 59.22
+      }
+    },
+    {
+      "model": "Abl-A. 4-Prox XGB (Unweighted)",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 309.78,
+        "rmse_mj": 1.297,
+        "mae_kcal": 165.07,
+        "mae_mj": 0.691,
+        "mape_pct": 4.12,
+        "r2": 0.9138,
+        "cil_grade_acc_pct": 56.42
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 331.34,
+        "rmse_mj": 1.387,
+        "mae_kcal": 174.62,
+        "mae_mj": 0.731,
+        "mape_pct": 6.37,
+        "r2": 0.9439,
+        "cil_grade_acc_pct": 60.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 371.71,
+        "rmse_mj": 1.556,
+        "mae_kcal": 190.96,
+        "mae_mj": 0.8,
+        "mape_pct": 5.73,
+        "r2": 0.7678,
+        "cil_grade_acc_pct": 58.25
+      }
+    },
+    {
+      "model": "Abl-B. 44-Feat MonoXGB (Unweighted)",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 288.36,
+        "rmse_mj": 1.207,
+        "mae_kcal": 149.37,
+        "mae_mj": 0.625,
+        "mape_pct": 3.78,
+        "r2": 0.9253,
+        "cil_grade_acc_pct": 63.04
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 335.67,
+        "rmse_mj": 1.405,
+        "mae_kcal": 194.28,
+        "mae_mj": 0.813,
+        "mape_pct": 6.63,
+        "r2": 0.9424,
+        "cil_grade_acc_pct": 60.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 363.21,
+        "rmse_mj": 1.521,
+        "mae_kcal": 179.05,
+        "mae_mj": 0.75,
+        "mape_pct": 5.45,
+        "r2": 0.7783,
+        "cil_grade_acc_pct": 61.17
+      }
+    },
+    {
+      "model": "2a. Monotonic XGBoost (GPU Direct)",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 294.74,
+        "rmse_mj": 1.234,
+        "mae_kcal": 153.25,
+        "mae_mj": 0.642,
+        "mape_pct": 3.82,
+        "r2": 0.922,
+        "cil_grade_acc_pct": 63.81
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 275.08,
+        "rmse_mj": 1.152,
+        "mae_kcal": 147.93,
+        "mae_mj": 0.619,
+        "mape_pct": 5.3,
+        "r2": 0.9613,
+        "cil_grade_acc_pct": 60.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 365.73,
+        "rmse_mj": 1.531,
+        "mae_kcal": 179.53,
+        "mae_mj": 0.752,
+        "mape_pct": 5.37,
+        "r2": 0.7752,
+        "cil_grade_acc_pct": 61.17
+      }
+    },
+    {
+      "model": "2b. Monotonic CatBoost (Weighted)",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 316.16,
+        "rmse_mj": 1.324,
+        "mae_kcal": 163.58,
+        "mae_mj": 0.685,
+        "mape_pct": 4.04,
+        "r2": 0.9103,
+        "cil_grade_acc_pct": 63.81
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 447.43,
+        "rmse_mj": 1.873,
+        "mae_kcal": 229.64,
+        "mae_mj": 0.961,
+        "mape_pct": 8.41,
+        "r2": 0.8976,
+        "cil_grade_acc_pct": 60.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 397.77,
+        "rmse_mj": 1.665,
+        "mae_kcal": 186.0,
+        "mae_mj": 0.779,
+        "mape_pct": 5.62,
+        "r2": 0.7341,
+        "cil_grade_acc_pct": 62.14
+      }
+    },
+    {
+      "model": "3a. Physics-Residual XGBoost (GPU)",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 286.68,
+        "rmse_mj": 1.2,
+        "mae_kcal": 141.19,
+        "mae_mj": 0.591,
+        "mape_pct": 3.68,
+        "r2": 0.9262,
+        "cil_grade_acc_pct": 65.76
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 297.65,
+        "rmse_mj": 1.246,
+        "mae_kcal": 142.01,
+        "mae_mj": 0.595,
+        "mape_pct": 5.49,
+        "r2": 0.9547,
+        "cil_grade_acc_pct": 60.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 366.66,
+        "rmse_mj": 1.535,
+        "mae_kcal": 176.9,
+        "mae_mj": 0.741,
+        "mape_pct": 5.52,
+        "r2": 0.774,
+        "cil_grade_acc_pct": 64.08
+      }
+    },
+    {
+      "model": "3b. Physics-Residual LightGBM",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 297.5,
+        "rmse_mj": 1.246,
+        "mae_kcal": 151.6,
+        "mae_mj": 0.635,
+        "mape_pct": 3.91,
+        "r2": 0.9205,
+        "cil_grade_acc_pct": 63.81
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 304.27,
+        "rmse_mj": 1.274,
+        "mae_kcal": 153.41,
+        "mae_mj": 0.642,
+        "mape_pct": 5.7,
+        "r2": 0.9527,
+        "cil_grade_acc_pct": 50.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 380.01,
+        "rmse_mj": 1.591,
+        "mae_kcal": 184.33,
+        "mae_mj": 0.772,
+        "mape_pct": 5.78,
+        "r2": 0.7573,
+        "cil_grade_acc_pct": 64.08
+      }
+    },
+    {
+      "model": "4a. GFEN MultiTask Neural (CUDA)",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 268.84,
+        "rmse_mj": 1.126,
+        "mae_kcal": 122.36,
+        "mae_mj": 0.512,
+        "mape_pct": 3.09,
+        "r2": 0.9351,
+        "cil_grade_acc_pct": 69.65
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 352.23,
+        "rmse_mj": 1.475,
+        "mae_kcal": 140.79,
+        "mae_mj": 0.589,
+        "mape_pct": 6.0,
+        "r2": 0.9366,
+        "cil_grade_acc_pct": 80.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 345.91,
+        "rmse_mj": 1.448,
+        "mae_kcal": 154.23,
+        "mae_mj": 0.646,
+        "mape_pct": 4.54,
+        "r2": 0.7989,
+        "cil_grade_acc_pct": 65.05
+      }
+    },
+    {
+      "model": "4b. GFEN-XGBoost Residual Hybrid",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 288.63,
+        "rmse_mj": 1.208,
+        "mae_kcal": 142.41,
+        "mae_mj": 0.596,
+        "mape_pct": 3.7,
+        "r2": 0.9252,
+        "cil_grade_acc_pct": 68.48
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 299.0,
+        "rmse_mj": 1.252,
+        "mae_kcal": 129.63,
+        "mae_mj": 0.543,
+        "mape_pct": 5.3,
+        "r2": 0.9543,
+        "cil_grade_acc_pct": 70.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 367.59,
+        "rmse_mj": 1.539,
+        "mae_kcal": 178.26,
+        "mae_mj": 0.746,
+        "mape_pct": 5.54,
+        "r2": 0.7729,
+        "cil_grade_acc_pct": 66.99
+      }
+    },
+    {
+      "model": "Abl-C. GFEN Neural (No Aux C/H/O)",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 279.19,
+        "rmse_mj": 1.169,
+        "mae_kcal": 124.32,
+        "mae_mj": 0.52,
+        "mape_pct": 3.17,
+        "r2": 0.93,
+        "cil_grade_acc_pct": 73.15
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 542.71,
+        "rmse_mj": 2.272,
+        "mae_kcal": 195.57,
+        "mae_mj": 0.819,
+        "mape_pct": 8.8,
+        "r2": 0.8494,
+        "cil_grade_acc_pct": 80.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 358.57,
+        "rmse_mj": 1.501,
+        "mae_kcal": 152.28,
+        "mae_mj": 0.638,
+        "mape_pct": 4.63,
+        "r2": 0.7839,
+        "cil_grade_acc_pct": 71.84
+      }
+    },
+    {
+      "model": "5. Physics-Residual SVR-RBF (India)",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 286.17,
+        "rmse_mj": 1.198,
+        "mae_kcal": 139.27,
+        "mae_mj": 0.583,
+        "mape_pct": 3.48,
+        "r2": 0.9265,
+        "cil_grade_acc_pct": 64.2
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 342.35,
+        "rmse_mj": 1.433,
+        "mae_kcal": 155.51,
+        "mae_mj": 0.651,
+        "mape_pct": 6.19,
+        "r2": 0.9401,
+        "cil_grade_acc_pct": 70.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 352.95,
+        "rmse_mj": 1.478,
+        "mae_kcal": 164.58,
+        "mae_mj": 0.689,
+        "mape_pct": 4.86,
+        "r2": 0.7906,
+        "cil_grade_acc_pct": 62.14
+      }
+    },
+    {
+      "model": "6. Super-Ensemble Stack (v1)",
+      "all_india_test": {
+        "n": 257,
+        "rmse_kcal": 274.32,
+        "rmse_mj": 1.149,
+        "mae_kcal": 131.73,
+        "mae_mj": 0.552,
+        "mape_pct": 3.37,
+        "r2": 0.9324,
+        "cil_grade_acc_pct": 70.43
+      },
+      "jharia_dhanbad_test": {
+        "n": 10,
+        "rmse_kcal": 327.4,
+        "rmse_mj": 1.371,
+        "mae_kcal": 143.43,
+        "mae_mj": 0.601,
+        "mape_pct": 5.81,
+        "r2": 0.9452,
+        "cil_grade_acc_pct": 70.0
+      },
+      "high_ash_gt35_test": {
+        "n": 103,
+        "rmse_kcal": 353.87,
+        "rmse_mj": 1.482,
+        "mae_kcal": 164.56,
+        "mae_mj": 0.689,
+        "mape_pct": 4.98,
+        "r2": 0.7895,
+        "cil_grade_acc_pct": 68.93
+      }
+    }
+  ]
+}
