@@ -156,8 +156,14 @@ class TestV2EngineAndAPI(unittest.TestCase):
             self.assertLessEqual(gcv, hi, f"{label} predicted {gcv} > {hi}")
             self.assertLess(res["prediction"]["ci_low"], gcv)
             self.assertGreater(res["prediction"]["ci_high"], gcv)
-            shap_sum = sum(f["shap"] for f in res["shap"]["features"])
-            self.assertAlmostEqual(shap_sum, res["baseline"]["net_delta"], places=0)
+            shap_map = {f["name"]: f["shap"] for f in res["shap"]["features"]}
+            shap_sum = sum(shap_map.values())
+            self.assertAlmostEqual(shap_sum, res["baseline"]["net_delta"], places=1)
+            self.assertAlmostEqual(res["baseline"]["gcv_kcal"] + shap_sum, gcv, places=1)
+            self.assertGreater(shap_map["Fixed Carbon"], 0.0)
+            self.assertGreater(shap_map["Volatile Matter"], 0.0)
+            self.assertLess(shap_map["Standard Ash"], 0.0)
+            self.assertLess(shap_map["Moisture"], 0.0)
             print(f"  [REALISM] {label:28s}: {gcv:7.1f} kcal/kg | CI95=[{res['prediction']['ci_low']:.0f}, {res['prediction']['ci_high']:.0f}] | {res['prediction']['cil_grade']}")
 
     def test_single_sample_latency_under_20ms(self):
@@ -182,7 +188,14 @@ class TestV2EngineAndAPI(unittest.TestCase):
             reg = "Jharia/Dhanbad" if i % 2 == 0 else "Other_India"
             bas = "equilibrated" if i % 3 == 0 else "air_dried"
 
-            p0 = self.engine.predict_single(m, vm, ash, basis=bas, region=reg)["prediction"]["gcv_kcal"]
+            r0 = self.engine.predict_single(m, vm, ash, basis=bas, region=reg)
+            p0 = r0["prediction"]["gcv_kcal"]
+            smap = {f["name"]: f["shap"] for f in r0["shap"]["features"]}
+            self.assertGreater(smap["Fixed Carbon"], 0.0)
+            self.assertGreater(smap["Volatile Matter"], 0.0)
+            self.assertLess(smap["Standard Ash"], 0.0)
+            self.assertLess(smap["Moisture"], 0.0)
+            self.assertAlmostEqual(r0["baseline"]["gcv_kcal"] + sum(smap.values()), p0, places=1)
             p_ash = self.engine.predict_single(m, vm, ash + 5.0, basis=bas, region=reg)["prediction"]["gcv_kcal"]
             p_moist = self.engine.predict_single(m + 5.0, vm, ash, basis=bas, region=reg)["prediction"]["gcv_kcal"]
             if p_ash < p0:
@@ -225,7 +238,7 @@ class TestV2EngineAndAPI(unittest.TestCase):
         d = r_compat.json()
         self.assertIn("gcv_kcal", d["prediction"])
         self.assertIn("cil_grade", d["prediction"])
-        self.assertEqual(len(d["shap"]["features"]), 5)
+        self.assertEqual(len(d["shap"]["features"]), 4)
 
         # Extended Indian Dhanbad payload
         r_jh = client.post("/api/predict", json={
