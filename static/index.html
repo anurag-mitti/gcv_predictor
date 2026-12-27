@@ -86,16 +86,6 @@
         <h1 class="text-base font-semibold tracking-tight text-charcoal">Coal Gross Calorific Value (GCV) Predictor</h1>
       </div>
 
-      <!-- Segmented Mode Control (Indian Basin vs Jharia Coking) -->
-      <div class="bg-slate-100 border border-surface-border p-1 rounded-md flex items-center text-xs font-medium">
-        <button id="btn-normal" onclick="switchModel('normal')" class="px-4 py-1.5 rounded transition-all bg-slate-800 text-white font-medium shadow-none">
-          All-Basin Thermal
-        </button>
-        <button id="btn-bituminous" onclick="switchModel('bituminous')" class="px-4 py-1.5 rounded transition-all text-muted hover:text-charcoal">
-          Jharia / Coking
-        </button>
-      </div>
-
     </div>
   </header>
 
@@ -541,6 +531,7 @@
       currentModel = type;
       const btnNormal = document.getElementById('btn-normal');
       const btnBit = document.getElementById('btn-bituminous');
+      if (!btnNormal || !btnBit) return;
       const lblModel = document.getElementById('lbl-model-mode');
       const selRegion = document.getElementById('sel-region');
 
