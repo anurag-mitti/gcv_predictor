@@ -110,7 +110,6 @@
         <div class="bg-surface border border-surface-border rounded-lg p-5 flex flex-col gap-4">
           <div class="border-b border-surface-border-subtle pb-2.5 flex items-center justify-between">
             <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-charcoal">Laboratory Inputs (Proximate Only)</h2>
-            <span class="text-xs text-muted" id="lbl-model-mode">v2 Indian + Global MoE</span>
           </div>
 
           <!-- Basis & Coalfield / Region Selectors -->
@@ -304,7 +303,6 @@
             <span class="text-xs font-mono uppercase tracking-wider text-muted font-medium">Predicted Gross Calorific Value</span>
             <div class="flex items-center gap-2 font-mono text-[11px]">
               <span id="badge-cil-grade" class="px-2 py-0.5 rounded font-semibold bg-amber-50 text-amber-900 border border-amber-200">CIL Grade: G8 (4,901–5,200)</span>
-              <span id="badge-conformal-ci" class="px-2 py-0.5 rounded font-semibold bg-slate-100 text-slate-800 border border-slate-300">95% CI: [-- – --]</span>
             </div>
           </div>
           
@@ -331,23 +329,12 @@
 
           <div class="bg-surface-card border border-surface-border rounded p-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
             <div>
-              <span class="text-muted">Baseline GCV (E[f(X)]): </span>
+              <span class="text-muted">Baseline GCV: </span>
               <span id="val-baseline-gcv" class="font-bold text-charcoal">6,892.99 Kcal/kg</span>
             </div>
             <div>
               <span class="text-muted">Net Shift: </span>
               <span id="val-net-delta" class="font-bold text-negative">-1,148.85 Kcal/kg</span>
-            </div>
-          </div>
-
-          <!-- Thermodynamic & OOD Guardrails Bar -->
-          <div class="border-t border-surface-border-subtle pt-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-            <div class="flex items-center gap-1.5">
-              <span class="text-muted">Sample Authenticity:</span>
-              <span id="badge-ood" class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                In-Distribution (D_M = 5.7)
-              </span>
             </div>
           </div>
         </div>
@@ -462,7 +449,7 @@
         <div class="bg-surface border border-surface-border rounded-lg p-4 flex flex-col gap-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-mono font-semibold uppercase text-slate-800 tracking-wider">Additive Formula Verification</span>
-            <span class="text-[11px] font-mono text-muted">Sum(SHAP) = f(X) - E[f(X)]</span>
+            <span class="text-[11px] font-mono text-muted">Sum(SHAP) = Predicted - Baseline</span>
           </div>
           
           <!-- Clean Multi-line Responsive Calculation (Zero Horizontal Scrollbar) -->
@@ -477,7 +464,7 @@
           </div>
           
           <p class="text-[11px] text-muted leading-relaxed">
-            <strong class="text-slate-700">Baseline GCV (E[f(X)]):</strong> Expected mean heating value across the training dataset prior to observing this sample's lab features.
+            <strong class="text-slate-700">Baseline GCV:</strong> Expected mean heating value across the training dataset prior to observing this sample's lab features.
           </p>
         </div>
 
@@ -560,12 +547,12 @@
       if (type === 'bituminous') {
         btnBit.className = "px-4 py-1.5 rounded transition-all bg-slate-800 text-white font-medium shadow-none";
         btnNormal.className = "px-4 py-1.5 rounded transition-all text-muted hover:text-charcoal";
-        lblModel.innerText = "Jharia / Coking Specialist Gate";
+        if (lblModel) lblModel.innerText = "Jharia / Coking Specialist Gate";
         if (selRegion) selRegion.value = "Jharia/Dhanbad";
       } else {
         btnNormal.className = "px-4 py-1.5 rounded transition-all bg-slate-800 text-white font-medium shadow-none";
         btnBit.className = "px-4 py-1.5 rounded transition-all text-muted hover:text-charcoal";
-        lblModel.innerText = "v2 Indian + Global MoE";
+        if (lblModel) lblModel.innerText = "";
         if (selRegion && selRegion.value === "Jharia/Dhanbad") selRegion.value = "Other_India";
       }
       onSliderDrag();
@@ -808,7 +795,7 @@
       // Vertical Baseline Line
       const baseX = scaleX(baseGcv);
       svgHtml += `<line x1="${baseX.toFixed(1)}" y1="${(plotTop - 4).toFixed(1)}" x2="${baseX.toFixed(1)}" y2="${plotBottom}" stroke="#64748B" stroke-dasharray="3,3" stroke-width="1.2" opacity="0.8"/>`;
-      svgHtml += `<text x="${baseX.toFixed(1)}" y="${(plotTop - 8).toFixed(1)}" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">E[f(X)] = ${baseGcv.toFixed(0)}</text>`;
+      svgHtml += `<text x="${baseX.toFixed(1)}" y="${(plotTop - 8).toFixed(1)}" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">Baseline = ${baseGcv.toFixed(0)}</text>`;
 
       // Render Each Step
       steps.forEach((s, i) => {
